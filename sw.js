@@ -1,7 +1,7 @@
 /* AutoSync Studio service worker — app-shell caching and safe cache lifecycle. */
 const CACHE_PREFIX = 'autosync-studio-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
-const APP_SHELL = ['./','./index.html','./manifest.json','./icons/icon.svg','./js/db.js','./js/sheets-sync.js','./js/speech.js','./js/canvas-fx.js','./js/app.js'];
+const CACHE_NAME = CACHE_PREFIX + 'v3';
+const APP_SHELL = ['./','./index.html','./manifest.json','./icons/icon.svg','./js/db.js','./js/sheets-sync.js','./js/speech.js','./js/canvas-fx.js','./js/app.js','./modules/Bal_Vikas_Child_Development.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => { const cache = await caches.open(CACHE_NAME); await cache.addAll(APP_SHELL); await self.skipWaiting(); })());
@@ -20,12 +20,13 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(req);
-        if (response && response.ok) (await caches.open(CACHE_NAME)).put('./index.html', response.clone()).catch(()=>{});
+        if (response && response.ok) cache.put(req, response.clone()).catch(()=>{});
         return response;
       } catch (_) {
-        return (await caches.match('./index.html')) || new Response('Offline — app shell unavailable.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+        return (await caches.match(req)) || (await caches.match('./index.html')) || new Response('Offline — app shell unavailable.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
       }
     })());
     return;
